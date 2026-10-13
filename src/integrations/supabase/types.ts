@@ -14,7 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      favourites: {
+        Row: {
+          attraction_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          attraction_id: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          attraction_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trips: {
+        Row: {
+          accommodation: string
+          budget: number
+          created_at: string
+          departure_date: string
+          destination: string
+          id: string
+          interests: string[]
+          itinerary: Json
+          notes: string
+          return_date: string
+          starting_location: string
+          transport: string
+          travellers: number
+          trip_type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          accommodation: string
+          budget: number
+          created_at?: string
+          departure_date: string
+          destination: string
+          id?: string
+          interests?: string[]
+          itinerary?: Json
+          notes?: string
+          return_date: string
+          starting_location: string
+          transport: string
+          travellers: number
+          trip_type: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          accommodation?: string
+          budget?: number
+          created_at?: string
+          departure_date?: string
+          destination?: string
+          id?: string
+          interests?: string[]
+          itinerary?: Json
+          notes?: string
+          return_date?: string
+          starting_location?: string
+          transport?: string
+          travellers?: number
+          trip_type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
