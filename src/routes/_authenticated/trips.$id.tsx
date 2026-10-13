@@ -56,9 +56,11 @@ function TripView({ trip }: { trip: Trip }) {
   const idsOf = (d: DayPlan) => d.activities.map((a) => a.attractionId).filter((x): x is string => !!x);
 
   function move(di: number, ai: number, dir: -1 | 1) {
-    const ids = idsOf(plan[di]); const j = ai + dir;
-    if (j < 0 || j >= ids.length) return;
-    [ids[ai], ids[j]] = [ids[j], ids[ai]];
+    const day = plan[di]; if (!day) return;
+    const ids = idsOf(day); const j = ai + dir;
+    const x = ids[ai], y = ids[j];
+    if (x === undefined || y === undefined) return;
+    ids[ai] = y; ids[j] = x;
     update(plan.map((d, i) => (i === di ? rebuild(d, ids) : d)));
   }
   const remove = (di: number, id: string) => update(plan.map((d, i) => (i === di ? rebuild(d, idsOf(d).filter((x) => x !== id)) : d)));
@@ -74,21 +76,21 @@ function TripView({ trip }: { trip: Trip }) {
 
   async function save() {
     const { error } = await supabase.from("trips").update({ itinerary: plan as never, notes: notes.slice(0, 5000) }).eq("id", trip.id);
-    if (error) return toast.error("Couldn't save changes.");
+    if (error) { toast.error("Couldn't save changes."); return; }
     setDirty(false); toast.success("Trip saved");
     qc.invalidateQueries({ queryKey: ["trip", trip.id] });
   }
   async function duplicate() {
     const { id: _id, created_at: _c, updated_at: _u, user_id: _uid, ...rest } = trip;
     const { data, error } = await supabase.from("trips").insert({ ...rest, itinerary: plan as never, notes }).select("id").single();
-    if (error) return toast.error("Couldn't duplicate trip.");
+    if (error) { toast.error("Couldn't duplicate trip."); return; }
     toast.success("Trip duplicated");
     qc.invalidateQueries({ queryKey: ["trips"] });
     navigate({ to: "/trips/$id", params: { id: data.id } });
   }
   async function del() {
     const { error } = await supabase.from("trips").delete().eq("id", trip.id);
-    if (error) return toast.error("Couldn't delete trip.");
+    if (error) { toast.error("Couldn't delete trip."); return; }
     qc.invalidateQueries({ queryKey: ["trips"] });
     toast.success("Trip deleted");
     navigate({ to: "/dashboard" });

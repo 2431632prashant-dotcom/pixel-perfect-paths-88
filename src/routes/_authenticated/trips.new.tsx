@@ -39,13 +39,13 @@ function NewTrip() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const parsed = schema.safeParse(Object.fromEntries(new FormData(e.currentTarget)));
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Invalid input"); return; }
     const v = parsed.data;
     const itinerary = generateItinerary({ destination: v.destination, departure: v.departure_date, ret: v.return_date, travellers: v.travellers, interests });
     setBusy(true);
     const { data, error } = await supabase.from("trips").insert({ ...v, interests, itinerary: itinerary as never }).select("id").single();
     setBusy(false);
-    if (error) return toast.error("Couldn't save trip. Please try again.");
+    if (error) { toast.error("Couldn't save trip. Please try again."); return; }
     toast.success("Itinerary generated!");
     navigate({ to: "/trips/$id", params: { id: data.id } });
   }

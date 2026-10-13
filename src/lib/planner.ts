@@ -95,7 +95,7 @@ export function generateItinerary(input: {
       activities: slice.length ? scheduleDay(slice, input.travellers) : [
         { attractionId: null, title: "Free day — explore at your own pace", start: "10:00", hours: 4, cost: 0 },
       ],
-      tip: TIPS[i % TIPS.length],
+      tip: TIPS[i % TIPS.length] ?? "",
     });
   }
   return plans;

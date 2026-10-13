@@ -8,7 +8,7 @@ describe("planner", () => {
   it("Jaipur for 3 days gives a 3-day plan", () => {
     const p = generateItinerary({ destination: "Jaipur", departure: "2026-05-01", ret: "2026-05-03", travellers: 2, interests: [] });
     expect(p).toHaveLength(3);
-    expect(p[2].date).toBe("2026-05-03");
+    expect(p[2]?.date).toBe("2026-05-03");
   });
   it("total = sum of parts + 10% misc", () => {
     const b = estimateBudget({ budget: 10000, travellers: 2, days: 3, accommodation: "budget", transport: "train", itinerary: [] });

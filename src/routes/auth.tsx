@@ -35,7 +35,7 @@ function AuthPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const parsed = schema.safeParse({ name: f.get("name") || undefined, email: f.get("email"), password: f.get("password") });
-    if (!parsed.success) return toast.error(parsed.error.issues[0].message);
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Invalid input"); return; }
     setBusy(true);
     const { email, password, name } = parsed.data;
     if (mode === "up") {
@@ -43,20 +43,20 @@ function AuthPage() {
         email, password, options: { emailRedirectTo: window.location.origin, data: { name } },
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
-      if (!data.session) return toast.success("Check your email to confirm your account.");
+      if (error) { toast.error(error.message); return; }
+      if (!data.session) { toast.success("Check your email to confirm your account."); return; }
       navigate({ to: "/dashboard" });
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       navigate({ to: "/dashboard" });
     }
   }
 
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (r.error) return toast.error("Google sign-in failed");
+    if (r.error) { toast.error("Google sign-in failed"); return; }
     if (r.redirected) return;
     navigate({ to: "/dashboard" });
   }

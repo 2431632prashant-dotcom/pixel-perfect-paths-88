@@ -17,7 +17,7 @@ function Dashboard() {
   const { data: trips, isLoading, error } = useQuery({ queryKey: ["trips"], queryFn: listTrips });
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = trips?.filter((t) => t.return_date >= today) ?? [];
-  const name = (user?.user_metadata?.name as string) || user?.email?.split("@")[0];
+  const name = (user?.user_metadata?.["name"] as string) || user?.email?.split("@")[0];
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
