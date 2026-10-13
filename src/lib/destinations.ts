@@ -32,19 +32,21 @@ export interface Destination {
   name: string;
   state: string;
   tagline: string;
+  lat: number;
+  lng: number;
 }
 
 export const DESTINATIONS: Destination[] = [
-  { name: "Jaipur", state: "Rajasthan", tagline: "The Pink City of forts and bazaars" },
-  { name: "Delhi", state: "Delhi", tagline: "Centuries of history in one capital" },
-  { name: "Agra", state: "Uttar Pradesh", tagline: "Home of the Taj Mahal" },
-  { name: "Manali", state: "Himachal Pradesh", tagline: "Snow peaks and pine valleys" },
-  { name: "Shimla", state: "Himachal Pradesh", tagline: "Colonial charm in the hills" },
-  { name: "Varanasi", state: "Uttar Pradesh", tagline: "Ghats, rituals and the Ganga" },
-  { name: "Rishikesh", state: "Uttarakhand", tagline: "Yoga capital and river rafting" },
-  { name: "Goa", state: "Goa", tagline: "Beaches, forts and Portuguese lanes" },
-  { name: "Mumbai", state: "Maharashtra", tagline: "The city that never sleeps" },
-  { name: "Udaipur", state: "Rajasthan", tagline: "The City of Lakes" },
+  { name: "Jaipur", state: "Rajasthan", tagline: "The Pink City of forts and bazaars", lat: 26.9124, lng: 75.7873 },
+  { name: "Delhi", state: "Delhi", tagline: "Centuries of history in one capital", lat: 28.6139, lng: 77.209 },
+  { name: "Agra", state: "Uttar Pradesh", tagline: "Home of the Taj Mahal", lat: 27.1767, lng: 78.0081 },
+  { name: "Manali", state: "Himachal Pradesh", tagline: "Snow peaks and pine valleys", lat: 32.2432, lng: 77.1892 },
+  { name: "Shimla", state: "Himachal Pradesh", tagline: "Colonial charm in the hills", lat: 31.1048, lng: 77.1734 },
+  { name: "Varanasi", state: "Uttar Pradesh", tagline: "Ghats, rituals and the Ganga", lat: 25.3176, lng: 82.9739 },
+  { name: "Rishikesh", state: "Uttarakhand", tagline: "Yoga capital and river rafting", lat: 30.0869, lng: 78.2676 },
+  { name: "Goa", state: "Goa", tagline: "Beaches, forts and Portuguese lanes", lat: 15.4909, lng: 73.8278 },
+  { name: "Mumbai", state: "Maharashtra", tagline: "The city that never sleeps", lat: 19.076, lng: 72.8777 },
+  { name: "Udaipur", state: "Rajasthan", tagline: "The City of Lakes", lat: 24.5854, lng: 73.7125 },
 ];
 
 const a = (
