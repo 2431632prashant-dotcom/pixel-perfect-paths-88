@@ -38,10 +38,8 @@ Reply with ONLY JSON: {"days":[{"day":1,"attractionIds":["..."]}],"tips":["short
       });
       const result = streamText({
         model: provider.responses("openai/gpt-6-astra"),
-        messages: [
-          { role: "system", content: "You are a careful Indian travel planner. Output strict JSON only." },
-          { role: "user", content: prompt },
-        ],
+        system: "You are a careful Indian travel planner. Output strict JSON only.",
+        messages: [{ role: "user", content: prompt }],
         maxRetries: 0,
         onError: ({ error }) => { streamError = error; },
         providerOptions: {
