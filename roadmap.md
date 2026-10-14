@@ -3,7 +3,7 @@
 - [x] Trip form with validation, day-wise itinerary (edit/reorder/add/remove/regenerate)
 - [x] Budget calculator with suggestions, save/duplicate/delete trips
 - [x] Attraction explorer with city/category filters
-- [ ] Interactive map (OpenStreetMap)
-- [ ] Offline mode (save trips on device, installable app)
-- [ ] Favourite attractions
-- [ ] Optional AI-personalised itineraries
+- [x] Interactive map (OpenStreetMap)
+- [x] Offline mode (save trips on device, installable app)
+- [x] Favourite attractions
+- [x] Optional AI-personalised itineraries

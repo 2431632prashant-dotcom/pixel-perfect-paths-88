@@ -1,5 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { Heart, WifiOff } from "lucide-react";
+import { listOffline, removeOffline, type OfflineTrip } from "@/lib/offline";
+import { useFavourites } from "@/lib/favourites";
+import { attractionById } from "@/lib/destinations";
 import { Plus, MapPin, CalendarDays, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,6 +22,9 @@ function Dashboard() {
   const { data: trips, isLoading, error } = useQuery({ queryKey: ["trips"], queryFn: listTrips });
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = trips?.filter((t) => t.return_date >= today) ?? [];
+  const [offline, setOffline] = useState<OfflineTrip[]>([]);
+  useEffect(() => { listOffline().then(setOffline).catch(() => {}); }, []);
+  const { favs, toggle } = useFavourites();
   const name = (user?.user_metadata?.["name"] as string) || user?.email?.split("@")[0];
 
   return (
@@ -57,6 +65,28 @@ function Dashboard() {
               </Link>
             ))}
           </div>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold"><WifiOff className="h-5 w-5" />Saved on this device</h2>
+        {offline.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Open a trip and tap "Save offline" to keep it for the road.</p> : (
+          <ul className="mt-3 space-y-2">{offline.map((t) => (
+            <li key={t.id} className="flex items-center justify-between rounded-xl border bg-card p-3 text-sm">
+              <Link to="/trips/$id" params={{ id: t.id }} className="font-medium hover:text-primary">{t.destination} · {t.departure_date}</Link>
+              <button className="text-muted-foreground hover:text-destructive" onClick={() => removeOffline(t.id).then(() => setOffline(offline.filter((o) => o.id !== t.id)))}>Remove</button>
+            </li>))}</ul>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="flex items-center gap-2 text-2xl font-semibold"><Heart className="h-5 w-5" />Favourite attractions</h2>
+        {favs.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Tap the heart on any attraction in Explore to save it here.</p> : (
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">{favs.map((id) => { const a = attractionById(id); return a && (
+            <li key={id} className="flex items-center justify-between rounded-xl border bg-card p-3 text-sm">
+              <span><span className="font-medium">{a.name}</span> <span className="text-muted-foreground">· {a.destination}</span></span>
+              <button aria-label="Remove from favourites" onClick={() => toggle(id)}><Heart className="h-4 w-4 fill-primary text-primary" /></button>
+            </li>); })}</ul>
         )}
       </section>
     </main>
