@@ -2,7 +2,12 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Copy, RefreshCw, Trash2, Plus, X, Utensils } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, RefreshCw, Trash2, Plus, X, Utensils, Download, Sparkles } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { LazyTripMap } from "@/components/LazyTripMap";
+import { saveOffline, getOffline } from "@/lib/offline";
+import { suggestItinerary } from "@/lib/ai.functions";
+import { DESTINATIONS } from "@/lib/destinations";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,7 +30,14 @@ export const Route = createFileRoute("/_authenticated/trips/$id")({
 
 function TripPage() {
   const { id } = Route.useParams();
-  const { data: trip, isLoading, error } = useQuery({ queryKey: ["trip", id], queryFn: () => getTrip(id) });
+  const { data: trip, isLoading, error } = useQuery({
+    queryKey: ["trip", id],
+    queryFn: async () => {
+      try { return await getTrip(id); } catch (e) {
+        const off = await getOffline(id); if (off) return off as Trip; throw e;
+      }
+    },
+  });
   if (isLoading) return <main className="mx-auto max-w-6xl px-4 py-10"><Skeleton className="h-96 rounded-2xl" /></main>;
   if (error || !trip) return <main className="mx-auto max-w-6xl px-4 py-10 text-destructive">Trip not found or couldn't be loaded.</main>;
   return <TripView trip={trip} />;
@@ -47,6 +59,24 @@ function TripView({ trip }: { trip: Trip }) {
   const tips = budgetSuggestions(budget, trip.accommodation as Accommodation, trip.transport as Transport);
   const used = new Set(plan.flatMap((d) => d.activities.map((a) => a.attractionId)));
   const unused = attractionsFor(trip.destination).filter((a) => !used.has(a.id));
+
+  const dest = DESTINATIONS.find((d) => d.name === trip.destination);
+  const [aiTips, setAiTips] = useState<string[]>([]);
+  const [aiBusy, setAiBusy] = useState(false);
+  const suggest = useServerFn(suggestItinerary);
+  async function aiIdeas() {
+    setAiBusy(true);
+    try {
+      const r = await suggest({ data: { tripId: trip.id } });
+      if (r.error) { toast.error(r.error); return; }
+      if (r.days.length) update(plan.map((d) => { const s = r.days.find((x) => x.day === d.day); return s ? rebuild(d, s.attractionIds) : d; }));
+      setAiTips(r.tips); toast.success("AI ideas applied — review and save if you like them");
+    } catch { toast.error("AI suggestions are unavailable right now."); } finally { setAiBusy(false); }
+  }
+  async function keepOffline() {
+    try { await saveOffline({ ...trip, itinerary: plan, notes }); toast.success("Saved on this device"); }
+    catch { toast.error("Couldn't save on this device."); }
+  }
 
   const update = (next: DayPlan[]) => { setPlan(next); setDirty(true); };
   const rebuild = (day: DayPlan, ids: string[]): DayPlan => ({
@@ -109,6 +139,8 @@ function TripView({ trip }: { trip: Trip }) {
           <h1 className="text-4xl font-semibold">{trip.destination} itinerary</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={aiIdeas} disabled={aiBusy}><Sparkles className="h-4 w-4" />{aiBusy ? "Thinking…" : "AI ideas"}</Button>
+          <Button variant="outline" size="sm" onClick={keepOffline}><Download className="h-4 w-4" />Save offline</Button>
           <Button variant="outline" size="sm" onClick={regenerateAll}><RefreshCw className="h-4 w-4" />Regenerate</Button>
           <Button variant="outline" size="sm" onClick={duplicate}><Copy className="h-4 w-4" />Duplicate</Button>
           <AlertDialog>
@@ -124,6 +156,13 @@ function TripView({ trip }: { trip: Trip }) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
+          {dest && <LazyTripMap lat={dest.lat} lng={dest.lng} label={dest.name} />}
+          {aiTips.length > 0 && (
+            <section className="rounded-2xl border bg-card p-5">
+              <h2 className="flex items-center gap-2 text-lg font-semibold"><Sparkles className="h-4 w-4 text-primary" />AI tips</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{aiTips.map((t) => <li key={t}>{t}</li>)}</ul>
+            </section>
+          )}
           {plan.map((d, di) => (
             <section key={d.day} className="rounded-2xl border bg-card p-5">
               <div className="flex items-center justify-between">
