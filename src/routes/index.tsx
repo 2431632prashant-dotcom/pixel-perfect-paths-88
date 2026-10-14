@@ -20,7 +20,7 @@ const FEATURES = [
   { icon: CalendarDays, title: "Day-wise itinerary", text: "Attractions ordered by your interests, with lunch breaks and timings." },
   { icon: Wallet, title: "Budget calculator", text: "Transport, stay, food and fees estimated against your budget." },
   { icon: MapPinned, title: "10 Indian destinations", text: "From the Taj Mahal to the ghats of Varanasi." },
-  { icon: WifiOff, title: "Offline (coming next)", text: "Save your plan on your phone for the road." },
+  { icon: WifiOff, title: "Works offline", text: "Save your plan on your phone for the road." },
 ];
 
 function Index() {
