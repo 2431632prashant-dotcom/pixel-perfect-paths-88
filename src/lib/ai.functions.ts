@@ -27,6 +27,7 @@ ${list}
 Rules: at most 3 attractions per day, each id at most once, keep days light if budget is tight.
 Reply with ONLY JSON: {"days":[{"day":1,"attractionIds":["..."]}],"tips":["short personalised tip", "..."]} with up to 4 tips. Do not state live prices, opening hours or weather.`;
 
+    let streamError: unknown;
     try {
       const { createOpenAI } = await import("@ai-sdk/openai");
       const { streamText } = await import("ai");
@@ -37,11 +38,10 @@ Reply with ONLY JSON: {"days":[{"day":1,"attractionIds":["..."]}],"tips":["short
       });
       const result = streamText({
         model: provider.responses("openai/gpt-6-astra"),
-        messages: [
-          { role: "system", content: "You are a careful Indian travel planner. Output strict JSON only." },
-          { role: "user", content: prompt },
-        ],
+        system: "You are a careful Indian travel planner. Output strict JSON only.",
+        messages: [{ role: "user", content: prompt }],
         maxRetries: 0,
+        onError: ({ error }) => { streamError = error; },
         providerOptions: {
           openai: {
             forceReasoning: true,
@@ -52,7 +52,8 @@ Reply with ONLY JSON: {"days":[{"day":1,"attractionIds":["..."]}],"tips":["short
           },
         },
       });
-      const text = await result.text;
+      let text: string;
+      try { text = await result.text; } catch (e) { throw streamError ?? e; }
       const json = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as Partial<AiSuggestion>;
       // Validate: only known ids, no repeats, max 3 per day, only real day numbers.
       const valid = new Set(pool.map((a) => a.id));
