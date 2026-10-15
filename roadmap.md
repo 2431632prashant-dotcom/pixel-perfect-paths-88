@@ -7,3 +7,6 @@
 - [x] Offline mode (save trips on device; opening the app with no internet not supported)
 - [x] Favourite attractions
 - [x] Optional AI-personalised itineraries
+- [ ] Test Delete, Duplicate, Google sign-in
+- [x] Reliable tip icon
+- [ ] Offline launch: saved trips + planner, sync when back online

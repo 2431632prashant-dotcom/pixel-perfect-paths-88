@@ -78,6 +78,7 @@ function Dashboard() {
 
       <section className="mt-10">
         <h2 className="flex items-center gap-2 text-2xl font-semibold"><WifiOff className="h-5 w-5" />Saved on this device</h2>
+        <p className="mt-1 text-sm text-muted-foreground">With no internet, Yatra opens <Link to="/offline" className="text-primary underline">Offline trips</Link>, where you can read these and plan new ones.</p>
         {offline.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Open a trip and tap "Save offline" to keep it for the road.</p> : (
           <ul className="mt-3 space-y-2">{offline.map((t) => (
             <li key={t.id} className="flex items-center justify-between rounded-xl border bg-card p-3 text-sm">
