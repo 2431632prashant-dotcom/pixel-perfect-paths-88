@@ -4,6 +4,6 @@
 - [x] Budget calculator with suggestions, save/duplicate/delete trips
 - [x] Attraction explorer with city/category filters
 - [x] Interactive map (OpenStreetMap)
-- [x] Offline mode (save trips on device, installable app)
+- [x] Offline mode (save trips on device; opening the app with no internet not supported)
 - [x] Favourite attractions
 - [x] Optional AI-personalised itineraries
