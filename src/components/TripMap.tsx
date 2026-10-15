@@ -13,5 +13,5 @@ export default function TripMap({ lat, lng, label }: { lat: number; lng: number;
     L.circleMarker([lat, lng], { radius: 10, color: "#E2693B", fillOpacity: 0.8 }).addTo(map).bindPopup(label).openPopup();
     return () => { map.remove(); };
   }, [lat, lng, label]);
-  return <div ref={ref} className="h-64 w-full overflow-hidden rounded-xl" />;
+  return <div ref={ref} className="relative z-0 h-64 w-full overflow-hidden rounded-xl" />;
 }
