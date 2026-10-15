@@ -42,11 +42,11 @@ function OfflinePage() {
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const dep = f["departure_date"] ?? "", ret = f["return_date"] ?? "";
     const travellers = Number(f["travellers"]), budget = Number(f["budget"]);
-    if ((f["starting_location"] ?? "").trim().length < 2) return toast.error("Enter a starting location");
-    if (!dep || !ret || ret < dep) return toast.error("Return date can't be before departure");
-    if (tripDays(dep, ret) > 30) return toast.error("Trips can be at most 30 days");
-    if (!(travellers >= 1 && travellers <= 50)) return toast.error("Travellers must be 1–50");
-    if (!(budget >= 1000)) return toast.error("Budget must be at least ₹1,000");
+    if ((f["starting_location"] ?? "").trim().length < 2) return void toast.error("Enter a starting location");
+    if (!dep || !ret || ret < dep) return void toast.error("Return date can't be before departure");
+    if (tripDays(dep, ret) > 30) return void toast.error("Trips can be at most 30 days");
+    if (!(travellers >= 1 && travellers <= 50)) return void toast.error("Travellers must be 1–50");
+    if (!(budget >= 1000)) return void toast.error("Budget must be at least ₹1,000");
     const destination = f["destination"] ?? DESTINATIONS[0]!.name;
     const now = new Date().toISOString();
     const trip = {
