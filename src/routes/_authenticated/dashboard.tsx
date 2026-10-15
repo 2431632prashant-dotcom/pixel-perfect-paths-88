@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { syncPendingTrips } from "@/lib/offline-sync";
 import { useEffect, useState } from "react";
 import { Heart, WifiOff } from "lucide-react";
 import { listOffline, removeOffline, type OfflineTrip } from "@/lib/offline";
@@ -23,7 +25,13 @@ function Dashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = trips?.filter((t) => t.return_date >= today) ?? [];
   const [offline, setOffline] = useState<OfflineTrip[]>([]);
-  useEffect(() => { listOffline().then(setOffline).catch(() => {}); }, []);
+  const qc = useQueryClient();
+  useEffect(() => {
+    syncPendingTrips()
+      .then((n) => { if (n) { toast.success(`${n} offline trip(s) uploaded to your account`); qc.invalidateQueries({ queryKey: ["trips"] }); } })
+      .catch(() => {})
+      .finally(() => listOffline().then(setOffline).catch(() => {}));
+  }, [qc]);
   const { favs, toggle } = useFavourites();
   const name = (user?.user_metadata?.["name"] as string) || user?.email?.split("@")[0];
 

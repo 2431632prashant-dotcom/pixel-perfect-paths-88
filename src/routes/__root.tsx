@@ -129,6 +129,14 @@ function RootComponent() {
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
 
+  // Offline support: skip inside the editor preview frame, where a cached app would go stale.
+  useEffect(() => {
+    if (!("serviceWorker" in navigator) || window.self !== window.top) return;
+    navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+      if (navigator.onLine) router.preloadRoute({ to: "/offline" }).catch(() => {});
+    }).catch(() => {});
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
