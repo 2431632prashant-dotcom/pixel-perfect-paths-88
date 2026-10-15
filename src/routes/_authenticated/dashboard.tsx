@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { syncPendingTrips } from "@/lib/offline-sync";
 import { useEffect, useState } from "react";
 import { Heart, WifiOff } from "lucide-react";
 import { listOffline, removeOffline, type OfflineTrip } from "@/lib/offline";
@@ -23,7 +25,13 @@ function Dashboard() {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = trips?.filter((t) => t.return_date >= today) ?? [];
   const [offline, setOffline] = useState<OfflineTrip[]>([]);
-  useEffect(() => { listOffline().then(setOffline).catch(() => {}); }, []);
+  const qc = useQueryClient();
+  useEffect(() => {
+    syncPendingTrips()
+      .then((n) => { if (n) { toast.success(`${n} offline trip(s) uploaded to your account`); qc.invalidateQueries({ queryKey: ["trips"] }); } })
+      .catch(() => {})
+      .finally(() => listOffline().then(setOffline).catch(() => {}));
+  }, [qc]);
   const { favs, toggle } = useFavourites();
   const name = (user?.user_metadata?.["name"] as string) || user?.email?.split("@")[0];
 
@@ -70,6 +78,7 @@ function Dashboard() {
 
       <section className="mt-10">
         <h2 className="flex items-center gap-2 text-2xl font-semibold"><WifiOff className="h-5 w-5" />Saved on this device</h2>
+        <p className="mt-1 text-sm text-muted-foreground">With no internet, Yatra opens <Link to="/offline" className="text-primary underline">Offline trips</Link>, where you can read these and plan new ones.</p>
         {offline.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Open a trip and tap "Save offline" to keep it for the road.</p> : (
           <ul className="mt-3 space-y-2">{offline.map((t) => (
             <li key={t.id} className="flex items-center justify-between rounded-xl border bg-card p-3 text-sm">

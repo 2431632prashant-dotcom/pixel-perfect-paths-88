@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, Copy, RefreshCw, Trash2, Plus, X, Utensils, Download, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, RefreshCw, Trash2, Plus, X, Utensils, Download, Sparkles, Lightbulb } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { LazyTripMap } from "@/components/LazyTripMap";
 import { saveOffline, getOffline } from "@/lib/offline";
@@ -203,7 +203,7 @@ function TripView({ trip }: { trip: Trip }) {
                   </select>
                 </div>
               )}
-              <p className="mt-3 text-sm text-muted-foreground">💡 {d.tip}</p>
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><Lightbulb className="h-4 w-4 shrink-0 text-primary" />{d.tip}</p>
             </section>
           ))}
         </div>
