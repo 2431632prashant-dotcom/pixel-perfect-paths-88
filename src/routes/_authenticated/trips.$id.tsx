@@ -32,6 +32,7 @@ function TripPage() {
   const { id } = Route.useParams();
   const { data: trip, isLoading, error } = useQuery({
     queryKey: ["trip", id],
+    retry: false,
     queryFn: async () => {
       try { return await getTrip(id); } catch (e) {
         const off = await getOffline(id); if (off) return off as Trip; throw e;

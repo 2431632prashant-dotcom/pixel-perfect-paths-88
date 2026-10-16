@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -128,6 +129,17 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // With no internet, signed-in pages can't check the account, so open the offline trips page instead.
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  useEffect(() => {
+    const go = () => {
+      if (!navigator.onLine && /^\/(dashboard|trips|auth)(\/|$)/.test(pathname)) router.navigate({ to: "/offline", replace: true });
+    };
+    go();
+    window.addEventListener("offline", go);
+    return () => window.removeEventListener("offline", go);
+  }, [pathname, router]);
 
   // Offline support: skip inside the editor preview frame, where a cached app would go stale.
   useEffect(() => {
