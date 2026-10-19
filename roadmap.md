@@ -4,9 +4,12 @@
 - [x] Budget calculator with suggestions, save/duplicate/delete trips
 - [x] Attraction explorer with city/category filters
 - [x] Interactive map (OpenStreetMap)
-- [x] Offline mode (save trips on device; opening the app with no internet not supported)
+- [x] Offline mode (saved trips and planner available after an online visit)
 - [x] Favourite attractions
 - [x] Optional AI-personalised itineraries
 - [x] Test Delete, Duplicate (Google sign-in only testable on the live site)
 - [x] Reliable tip icon
 - [x] Offline launch: saved trips + planner, sync when back online
+- [ ] Add historical-place photographs for destinations
+- [ ] Verify clean sample trips and preserve personal saved trips
+- [ ] Test Google sign-in on published site (waiting for publication and Google account interaction)
