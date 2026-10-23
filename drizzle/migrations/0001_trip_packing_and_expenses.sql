@@ -1,0 +1,1 @@
+ALTER TABLE public.trips ADD COLUMN packing_items jsonb NOT NULL DEFAULT '[]'::jsonb, ADD COLUMN expenses jsonb NOT NULL DEFAULT '[]'::jsonb;
