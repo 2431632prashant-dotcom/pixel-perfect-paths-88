@@ -11,5 +11,8 @@
 - [x] Reliable tip icon
 - [x] Offline launch: saved trips + planner, sync when back online
 - [ ] Add historical-place photographs for destinations
+- [ ] Add per-trip packing checklist
+- [ ] Add actual expense tracking against trip budget
+- [ ] Add downloadable printable itinerary
 - [x] Verify clean sample trips and preserve personal saved trips
 - [ ] Test Google sign-in on published site (waiting for publication and Google account interaction)
