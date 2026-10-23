@@ -42,10 +42,12 @@ export type Database = {
           created_at: string
           departure_date: string
           destination: string
+          expenses: Json
           id: string
           interests: string[]
           itinerary: Json
           notes: string
+          packing_items: Json
           return_date: string
           starting_location: string
           transport: string
@@ -60,10 +62,12 @@ export type Database = {
           created_at?: string
           departure_date: string
           destination: string
+          expenses?: Json
           id?: string
           interests?: string[]
           itinerary?: Json
           notes?: string
+          packing_items?: Json
           return_date: string
           starting_location: string
           transport: string
@@ -78,10 +82,12 @@ export type Database = {
           created_at?: string
           departure_date?: string
           destination?: string
+          expenses?: Json
           id?: string
           interests?: string[]
           itinerary?: Json
           notes?: string
+          packing_items?: Json
           return_date?: string
           starting_location?: string
           transport?: string
