@@ -11,5 +11,5 @@
 - [x] Reliable tip icon
 - [x] Offline launch: saved trips + planner, sync when back online
 - [ ] Add historical-place photographs for destinations
-- [ ] Verify clean sample trips and preserve personal saved trips
+- [x] Verify clean sample trips and preserve personal saved trips
 - [ ] Test Google sign-in on published site (waiting for publication and Google account interaction)
