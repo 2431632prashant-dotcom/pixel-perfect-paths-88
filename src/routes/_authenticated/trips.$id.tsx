@@ -5,6 +5,9 @@ import { toast } from "sonner";
 import { ArrowDown, ArrowUp, Copy, RefreshCw, Trash2, Plus, X, Utensils, Download, Sparkles, Lightbulb } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { LazyTripMap } from "@/components/LazyTripMap";
+import { TripTools } from "@/components/TripTools";
+import { downloadItinerary } from "@/lib/itinerary-download";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { saveOffline, getOffline } from "@/lib/offline";
 import { suggestItinerary } from "@/lib/ai.functions";
 import { DESTINATIONS } from "@/lib/destinations";
@@ -24,7 +27,7 @@ import {
 } from "@/lib/planner";
 
 export const Route = createFileRoute("/_authenticated/trips/$id")({
-  head: () => ({ meta: [{ title: "Trip itinerary — Yatra" }, { name: "description", content: "Your day-wise itinerary and budget." }] }),
+  head: () => ({ meta: [{ title: "Trip itinerary — Yatra" }, { name: "description", content: "Your day-wise itinerary, packing checklist, expenses and budget." }, { property: "og:title", content: "Trip itinerary — Yatra" }, { property: "og:description", content: "Plan your days, track spending and prepare your packing list with Yatra." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: TripPage,
 });
 
@@ -41,7 +44,7 @@ function TripPage() {
   });
   if (isLoading) return <main className="mx-auto max-w-6xl px-4 py-10"><Skeleton className="h-96 rounded-2xl" /></main>;
   if (error || !trip) return <main className="mx-auto max-w-6xl px-4 py-10 text-destructive">Trip not found or couldn't be loaded.</main>;
-  return <TripView trip={trip} />;
+  return <TripView key={trip.id} trip={trip} />;
 }
 
 function TripView({ trip }: { trip: Trip }) {
@@ -75,14 +78,14 @@ function TripView({ trip }: { trip: Trip }) {
     } catch { toast.error("AI suggestions are unavailable right now."); } finally { setAiBusy(false); }
   }
   async function keepOffline() {
-    try { await saveOffline({ ...trip, itinerary: plan, notes }); toast.success("Saved on this device"); }
+    try { const fresh = await getTrip(trip.id); await saveOffline({ ...fresh, itinerary: plan, notes }); toast.success("Saved on this device"); }
     catch { toast.error("Couldn't save on this device."); }
   }
 
   const update = (next: DayPlan[]) => { setPlan(next); setDirty(true); };
   const rebuild = (day: DayPlan, ids: string[]): DayPlan => ({
     ...day,
-    activities: scheduleDay(ids.map((i) => attractionById(i)!).filter(Boolean), trip.travellers),
+    activities: scheduleDay(ids.flatMap((i) => { const attraction = attractionById(i); return attraction ? [attraction] : []; }), trip.travellers),
   });
   const idsOf = (d: DayPlan) => d.activities.map((a) => a.attractionId).filter((x): x is string => !!x);
 
@@ -112,8 +115,9 @@ function TripView({ trip }: { trip: Trip }) {
     qc.invalidateQueries({ queryKey: ["trip", trip.id] });
   }
   async function duplicate() {
-    const { id: _id, created_at: _c, updated_at: _u, user_id: _uid, ...rest } = trip;
-    const { data, error } = await supabase.from("trips").insert({ ...rest, itinerary: plan as never, notes }).select("id").single();
+    const fresh = await getTrip(trip.id);
+    const { id: _id, created_at: _c, updated_at: _u, user_id: _uid, ...rest } = fresh;
+    const { data, error } = await supabase.from("trips").insert({ ...rest, expenses: [], itinerary: plan as never, notes }).select("id").single();
     if (error) { toast.error("Couldn't duplicate trip."); return; }
     toast.success("Trip duplicated");
     qc.invalidateQueries({ queryKey: ["trips"] });
@@ -140,6 +144,7 @@ function TripView({ trip }: { trip: Trip }) {
           <h1 className="text-4xl font-semibold">{trip.destination} itinerary</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => downloadItinerary(trip, plan, notes)}><Download className="h-4 w-4" />Download PDF</Button>
           <Button variant="outline" size="sm" onClick={aiIdeas} disabled={aiBusy}><Sparkles className="h-4 w-4" />{aiBusy ? "Thinking…" : "AI ideas"}</Button>
           <Button variant="outline" size="sm" onClick={keepOffline}><Download className="h-4 w-4" />Save offline</Button>
           <Button variant="outline" size="sm" onClick={regenerateAll}><RefreshCw className="h-4 w-4" />Regenerate</Button>
@@ -157,6 +162,10 @@ function TripView({ trip }: { trip: Trip }) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
+          <Tabs defaultValue="itinerary">
+            <TabsList className="mb-6"><TabsTrigger value="itinerary">Itinerary</TabsTrigger><TabsTrigger value="tools">Packing & expenses</TabsTrigger></TabsList>
+            <TabsContent value="tools"><TripTools key={trip.id} trip={trip} /></TabsContent>
+            <TabsContent value="itinerary" className="space-y-6">
           {dest && <LazyTripMap lat={dest.lat} lng={dest.lng} label={dest.name} />}
           {aiTips.length > 0 && (
             <section className="rounded-2xl border bg-card p-5">
@@ -180,7 +189,7 @@ function TripView({ trip }: { trip: Trip }) {
                   return (
                     <li key={a.title + a.start} className={`flex items-start gap-3 rounded-xl p-3 ${at ? "bg-muted" : "border border-dashed"}`}>
                       <span className="w-12 shrink-0 font-mono text-sm text-muted-foreground">{a.start}</span>
-                      <div className="flex-1">
+                      <div className="min-w-0 flex-1">
                         <p className="flex items-center gap-2 font-medium">{!at && <Utensils className="h-4 w-4 text-primary" />}{a.title}</p>
                         {at && <p className="text-sm text-muted-foreground">{at.description} · ~{a.hours}h · {a.cost ? `${inr(a.cost)} est.` : "free"}</p>}
                       </div>
@@ -207,6 +216,8 @@ function TripView({ trip }: { trip: Trip }) {
               <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><Lightbulb className="h-4 w-4 shrink-0 text-primary" />{d.tip}</p>
             </section>
           ))}
+            </TabsContent>
+          </Tabs>
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">

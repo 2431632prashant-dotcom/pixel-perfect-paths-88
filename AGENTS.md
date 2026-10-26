@@ -9,3 +9,5 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 - Offline: public/sw.js caches pages network-first; signed-in paths redirect to the public /offline page when there's no internet, because the account check needs a connection. Offline-planned trips sync from the dashboard.
+- Packing and expenses live in additive JSON columns on each trip and use its existing owner-only policies; tool saves must not overwrite itinerary or notes.
+- Generate itinerary PDFs from trip data in the browser, rather than screenshots, so exports stay printable and work offline.

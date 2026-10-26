@@ -5,6 +5,7 @@ import { Lightbulb, Utensils, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { downloadItinerary } from "@/lib/itinerary-download";
 import { listOffline, saveOffline, type OfflineTrip } from "@/lib/offline";
 import { CATEGORIES, DESTINATIONS, attractionById, type Category } from "@/lib/destinations";
 import { estimateBudget, generateItinerary, inr, tripDays, type Accommodation, type Transport } from "@/lib/planner";
@@ -47,11 +48,12 @@ function OfflinePage() {
     if (tripDays(dep, ret) > 30) return void toast.error("Trips can be at most 30 days");
     if (!(travellers >= 1 && travellers <= 50)) return void toast.error("Travellers must be 1–50");
     if (!(budget >= 1000)) return void toast.error("Budget must be at least ₹1,000");
-    const destination = f["destination"] ?? DESTINATIONS[0]!.name;
+    const destination = f["destination"] ?? "Jaipur";
     const now = new Date().toISOString();
     const trip = {
       id: crypto.randomUUID(), user_id: "", created_at: now, updated_at: now, notes: "",
-      starting_location: f["starting_location"]!.trim(), destination, departure_date: dep, return_date: ret,
+      starting_location: (f["starting_location"] ?? "").trim(), destination, departure_date: dep, return_date: ret,
+      packing_items: [], expenses: [],
       travellers, budget, trip_type: f["trip_type"] ?? "leisure", accommodation: f["accommodation"] ?? "standard",
       transport: f["transport"] ?? "train", interests,
       itinerary: generateItinerary({ destination, departure: dep, ret, travellers, interests }),
@@ -118,6 +120,7 @@ function TripDetail({ trip }: { trip: OfflineTrip }) {
   return (
     <section className="mt-6 space-y-4">
       <div className="rounded-2xl border bg-card p-5">
+        <Button variant="outline" size="sm" className="mb-4" onClick={() => downloadItinerary(trip, trip.itinerary, trip.notes)}>Download PDF</Button>
         <p className="text-sm text-muted-foreground">{trip.starting_location} → {trip.destination} · {days} day(s) · {trip.travellers} traveller(s)</p>
         <p className="mt-2 text-sm">Estimated total <span className="font-semibold">{inr(b.total)}</span> · Your budget {inr(Number(trip.budget))} ·{" "}
           <span className={b.overBudget ? "text-destructive" : "text-success"}>{b.overBudget ? "Over" : "Remaining"} {inr(Math.abs(b.remaining))}</span></p>
